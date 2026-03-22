@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Task Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141416;
+    --border: #222226;
+    --accent: #7fff6e;
+    --accent2: #6eb8ff;
+    --accent3: #ff6e9c;
+    --text: #e8e8ec;
+    --muted: #555560;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 40px 32px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+
+  .logo { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+
+  .status-dot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: pulse 2s infinite;
+  }
+  .dot.online { background: var(--accent); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .form-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 140px 140px 180px;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  input, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); }
+  select option { background: #1a1a1e; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--accent); color: #0d0d0f; }
+  .btn-primary:hover { background: #9fffb0; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--muted); }
+
+  .btn-save {
+    background: var(--accent2);
+    color: #0d0d0f;
+    font-weight: 700;
+  }
+  .btn-save:hover { background: #a0d4ff; transform: translateY(-1px); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--accent3);
+    border: 1px solid var(--accent3);
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: var(--accent3); color: white; }
+
+  .btn-edit {
+    background: transparent;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    transition: all 0.2s;
+    margin-right: 6px;
+  }
+  .btn-edit:hover { background: var(--accent2); color: #0d0d0f; }
+
+  .btn-refresh {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+  }
+  .btn-refresh:hover { border-color: var(--accent); color: var(--accent); }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-title { font-size: 15px; font-weight: 600; }
+
+  .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    padding: 12px 20px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  td { padding: 14px 20px; font-size: 14px; vertical-align: middle; }
+
+  .task-title { font-weight: 600; }
+  .task-desc { font-size: 12px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-todo        { background: rgba(255,255,255,0.06); color: #888; }
+  .badge-in_progress { background: rgba(110,184,255,0.15); color: var(--accent2); }
+  .badge-done        { background: rgba(127,255,110,0.12); color: var(--accent); }
+
+  .priority-low    { color: #888; }
+  .priority-medium { color: #f0b429; }
+  .priority-high   { color: var(--accent3); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag {
+    background: rgba(110,184,255,0.1);
+    color: var(--accent2);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .deadline { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  .deadline.overdue { color: var(--accent3); }
+
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  .error-msg {
+    background: rgba(255,110,156,0.1);
+    border: 1px solid rgba(255,110,156,0.3);
+    border-radius: 6px;
+    padding: 12px 16px;
+    color: var(--accent3);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 16px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    width: 100%;
+    max-width: 560px;
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .modal-title { font-size: 18px; font-weight: 800; }
+  .modal-id { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .divider-row td {
+    padding: 4px 20px;
+  }
+
+  @media (max-width: 900px) {
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    body { padding: 20px 16px; }
+    .modal-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Task<span>Manager</span></div>
+  <div class="status-dot">
+    <div class="dot" id="statusDot"></div>
+    <span id="statusText">connecting...</span>
+  </div>
+</header>
+
+<!-- ФОРМА СОЗДАНИЯ -->
+<div class="form-card">
+  <div class="form-title">// новая задача</div>
+  <div class="form-grid">
+    <div class="field">
+      <label>Название</label>
+      <input type="text" id="f-title" placeholder="Что нужно сделать?" />
+    </div>
+    <div class="field">
+      <label>Приоритет</label>
+      <select id="f-priority">
+        <option value="low">🟢 Low</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="high">🔴 High</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Статус</label>
+      <select id="f-status">
+        <option value="todo">Todo</option>
+        <option value="in_progress">In Progress</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Дедлайн</label>
+      <input type="date" id="f-deadline" />
+    </div>
+  </div>
+  <div style="margin-top:14px; display:flex; gap:10px; align-items:flex-end;">
+    <div class="field" style="flex:1;">
+      <label>Теги (через запятую)</label>
+      <input type="text" id="f-tags" placeholder="work, important" />
+    </div>
+    <div class="field" style="flex:2;">
+      <label>Описание</label>
+      <input type="text" id="f-desc" placeholder="Необязательно..." />
+    </div>
+    <button class="btn btn-primary" onclick="createTask()">+ Добавить</button>
+  </div>
+</div>
+
+<!-- ФИЛЬТРЫ -->
+<div class="form-card">
+  <div class="form-title">// фильтры</div>
+  <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+    <div class="field" style="flex:2; min-width:160px;">
+      <label>Поиск по названию</label>
+      <input type="text" id="filter-search" placeholder="Введи название..." oninput="applyFilters()" />
+    </div>
+    <div class="field" style="flex:1; min-width:130px;">
+      <label>Статус</label>
+      <select id="filter-status" onchange="applyFilters()">
+        <option value="">Все</option>
+        <option value="todo">Todo</option>
+        <option value="in_progress">In Progress</option>
+        <option value="done">Done</option>
+      </select>
+    </div>
+    <div class="field" style="flex:1; min-width:130px;">
+      <label>Приоритет</label>
+      <select id="filter-priority" onchange="applyFilters()">
+        <option value="">Все</option>
+        <option value="low">🟢 Low</option>
+        <option value="medium">🟡 Medium</option>
+        <option value="high">🔴 High</option>
+      </select>
+    </div>
+    <div class="field" style="flex:1; min-width:130px;">
+      <label>Тег</label>
+      <input type="text" id="filter-tag" placeholder="work..." oninput="applyFilters()" />
+    </div>
+    <button class="btn-refresh" onclick="resetFilters()">✕ Сбросить</button>
+  </div>
+</div>
+
+<div id="error-box" style="display:none" class="error-msg"></div>
+
+<!-- ТАБЛИЦА -->
+<div class="table-wrap">
+  <div class="table-header">
+    <div class="table-title">Задачи</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <span class="count" id="taskCount">0 задач</span>
+      <button class="btn-refresh" onclick="loadTasks()">↺ Обновить</button>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>№</th>
+        <th>Задача</th>
+        <th>Статус</th>
+        <th>Приоритет</th>
+        <th>Теги</th>
+        <th>Дедлайн</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="taskBody">
+      <tr><td colspan="7"><div class="empty"><div class="empty-icon">⏳</div><p>Загрузка...</p></div></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ -->
+<div class="modal-overlay" id="editModal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Редактировать задачу</div>
+        <div class="modal-id" id="modal-id-label"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="field" style="margin-bottom:16px;">
+      <label>Название</label>
+      <input type="text" id="m-title" placeholder="Название задачи" />
+    </div>
+
+    <div class="field" style="margin-bottom:16px;">
+      <label>Описание</label>
+      <input type="text" id="m-desc" placeholder="Описание..." />
+    </div>
+
+    <div class="modal-grid">
+      <div class="field">
+        <label>Статус</label>
+        <select id="m-status">
+          <option value="todo">Todo</option>
+          <option value="in_progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Приоритет</label>
+        <select id="m-priority">
+          <option value="low">🟢 Low</option>
+          <option value="medium">🟡 Medium</option>
+          <option value="high">🔴 High</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Теги (через запятую)</label>
+        <input type="text" id="m-tags" placeholder="work, urgent" />
+      </div>
+      <div class="field">
+        <label>Дедлайн</label>
+        <input type="date" id="m-deadline" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-save" onclick="saveTask()">💾 Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '';
+  const statusLabels = { todo: 'Todo', in_progress: 'In Progress', done: 'Done' };
+  const priorityIcons = { low: '🟢', medium: '🟡', high: '🔴' };
+
+  let editingId = null;
+  let allTasks = [];
+
+  async function loadTasks() {
+    try {
+      const res = await fetch(API + '/tasks');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      allTasks = await res.json() || [];
+      setOnline(true);
+      applyFilters();
+    } catch(e) {
+      setOnline(false);
+      showError('Не удалось подключиться к API: ' + e.message);
+      renderTasks([], []);
+    }
+  }
+
+  function applyFilters() {
+    var search   = document.getElementById('filter-search').value.trim().toLowerCase();
+    var status   = document.getElementById('filter-status').value;
+    var priority = document.getElementById('filter-priority').value;
+    var tag      = document.getElementById('filter-tag').value.trim().toLowerCase();
+
+    var matched = [];
+    var dimmed  = [];
+
+    allTasks.forEach(function(t) {
+      var matchSearch   = !search   || t.title.toLowerCase().indexOf(search) !== -1;
+      var matchStatus   = !status   || t.status === status;
+      var matchPriority = !priority || t.priority === priority;
+      var matchTag      = !tag      || (t.tags || []).some(function(tg) {
+        return tg.toLowerCase().indexOf(tag) !== -1;
+      });
+
+      if (matchSearch && matchStatus && matchPriority && matchTag) {
+        matched.push(t);
+      } else {
+        dimmed.push(t);
+      }
+    });
+
+    renderTasks(matched, dimmed);
+  }
+
+  function resetFilters() {
+    document.getElementById('filter-search').value   = '';
+    document.getElementById('filter-status').value   = '';
+    document.getElementById('filter-priority').value = '';
+    document.getElementById('filter-tag').value      = '';
+    applyFilters();
+  }
+
+  function renderTasks(matched, dimmed) {
+    var tbody = document.getElementById('taskBody');
+    var total = matched.length + dimmed.length;
+
+    if (matched.length < total) {
+      document.getElementById('taskCount').textContent = matched.length + ' из ' + total + ' задач';
+    } else {
+      document.getElementById('taskCount').textContent = total + ' задач';
+    }
+
+    if (total === 0) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="empty"><div class="empty-icon">📭</div><p>Задач пока нет. Создай первую!</p></div></td></tr>';
+      return;
+    }
+
+    var rows = '';
+
+    matched.forEach(function(t, i) {
+      rows += buildRow(t, i, false);
+    });
+
+    if (matched.length > 0 && dimmed.length > 0) {
+      rows += '<tr class="divider-row"><td colspan="7"><div style="border-top:1px dashed var(--border);"></div></td></tr>';
+    }
+
+    dimmed.forEach(function(t, i) {
+      rows += buildRow(t, matched.length + i, true);
+    });
+
+    tbody.innerHTML = rows;
+  }
+
+  function buildRow(t, index, isDimmed) {
+    var deadline = t.deadline ? formatDate(t.deadline) : '—';
+    var isOverdue = t.deadline && new Date(t.deadline) < new Date() && t.status !== 'done';
+    var tags = (t.tags || []).map(function(tag) {
+      return '<span class="tag">' + tag + '</span>';
+    }).join('');
+    var taskJson = encodeURIComponent(JSON.stringify(t));
+    var style = isDimmed ? 'opacity:0.3;' : '';
+
+    return '<tr style="' + style + '">' +
+      '<td><span style="font-family:\'JetBrains Mono\',monospace;color:var(--muted);font-size:12px;">#' + (index + 1) + '</span></td>' +
+      '<td>' +
+        '<div class="task-title">' + t.title + '</div>' +
+        (t.description ? '<div class="task-desc">' + t.description + '</div>' : '') +
+      '</td>' +
+      '<td><span class="badge badge-' + t.status + '">' + (statusLabels[t.status] || t.status) + '</span></td>' +
+      '<td><span class="priority-' + t.priority + '">' + (priorityIcons[t.priority] || '') + ' ' + t.priority + '</span></td>' +
+      '<td><div class="tags">' + (tags || '<span style="color:var(--muted);font-size:12px;">—</span>') + '</div></td>' +
+      '<td><span class="deadline' + (isOverdue ? ' overdue' : '') + '">' + deadline + '</span></td>' +
+      '<td>' +
+        '<button class="btn-edit" onclick="openModal(decodeTask(\'' + taskJson + '\'))">✎ Изменить</button>' +
+        '<button class="btn btn-danger" onclick="deleteTask(' + t.id + ')">✕</button>' +
+      '</td>' +
+    '</tr>';
+  }
+
+  function decodeTask(encoded) {
+    return JSON.parse(decodeURIComponent(encoded));
+  }
+
+  async function createTask() {
+    var title = document.getElementById('f-title').value.trim();
+    if (!title) { showError('Введи название задачи!'); return; }
+
+    var tagsRaw = document.getElementById('f-tags').value;
+    var tags = tagsRaw.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+    var deadline = document.getElementById('f-deadline').value;
+
+    var body = {
+      title: title,
+      description: document.getElementById('f-desc').value.trim(),
+      priority: document.getElementById('f-priority').value,
+      status: document.getElementById('f-status').value,
+      tags: tags
+    };
+    if (deadline) body.deadline = new Date(deadline).toISOString();
+
+    try {
+      var res = await fetch(API + '/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      hideError();
+      document.getElementById('f-title').value    = '';
+      document.getElementById('f-tags').value     = '';
+      document.getElementById('f-desc').value     = '';
+      document.getElementById('f-deadline').value = '';
+      loadTasks();
+    } catch(e) {
+      showError('Ошибка создания задачи: ' + e.message);
+    }
+  }
+
+  function openModal(task) {
+    editingId = task.id;
+    document.getElementById('modal-id-label').textContent = '# задача ' + task.id;
+    document.getElementById('m-title').value    = task.title || '';
+    document.getElementById('m-desc').value     = task.description || '';
+    document.getElementById('m-status').value   = task.status || 'todo';
+    document.getElementById('m-priority').value = task.priority || 'medium';
+    document.getElementById('m-tags').value     = (task.tags || []).join(', ');
+    document.getElementById('m-deadline').value = task.deadline ? task.deadline.substring(0, 10) : '';
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('editModal').classList.remove('open');
+    editingId = null;
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('editModal')) closeModal();
+  }
+
+  async function saveTask() {
+    var title = document.getElementById('m-title').value.trim();
+    if (!title) { showError('Название не может быть пустым!'); return; }
+
+    var tagsRaw = document.getElementById('m-tags').value;
+    var tags = tagsRaw.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+    var deadline = document.getElementById('m-deadline').value;
+
+    var body = {
+      title: title,
+      description: document.getElementById('m-desc').value.trim(),
+      status:   document.getElementById('m-status').value,
+      priority: document.getElementById('m-priority').value,
+      tags: tags
+    };
+    if (deadline) { body.deadline = new Date(deadline).toISOString(); } else { body.deadline = null; }
+
+    try {
+      var res = await fetch(API + '/tasks/' + editingId, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      closeModal();
+      hideError();
+      loadTasks();
+    } catch(e) {
+      showError('Ошибка обновления: ' + e.message);
+    }
+  }
+
+  async function deleteTask(id) {
+    try {
+      await fetch(API + '/tasks/' + id, { method: 'DELETE' });
+      loadTasks();
+    } catch(e) {
+      showError('Ошибка удаления: ' + e.message);
+    }
+  }
+
+  function formatDate(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function setOnline(online) {
+    document.getElementById('statusDot').className = 'dot' + (online ? ' online' : '');
+    document.getElementById('statusText').textContent = online ? 'подключено' : 'не подключено';
+  }
+
+  function showError(msg) {
+    var el = document.getElementById('error-box');
+    el.textContent = '⚠ ' + msg;
+    el.style.display = 'block';
+  }
+
+  function hideError() {
+    document.getElementById('error-box').style.display = 'none';
+  }
+
+  loadTasks();
+  setInterval(loadTasks, 10000);
+</script>
+</body>
+</html>
